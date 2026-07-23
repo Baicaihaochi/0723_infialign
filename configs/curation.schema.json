@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/infialign/curation.schema.json",
+  "title": "InfiAlign curation configuration",
+  "type": "object",
+  "required": [
+    "sources",
+    "length",
+    "classification",
+    "semantic",
+    "selection",
+    "deduplication",
+    "validation",
+    "decontamination",
+    "curriculum",
+    "output"
+  ],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "fields"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1},
+          "domain": {"enum": ["math", "code", "science", "general"]},
+          "domain_field": {"type": "string", "minLength": 1},
+          "source_field": {"type": "string", "minLength": 1},
+          "namespace_id": {"type": "boolean"},
+          "license": {"type": "string"},
+          "citation": {"type": "string"},
+          "version": {"type": "string"},
+          "fields": {
+            "type": "object",
+            "required": ["problem", "response"],
+            "properties": {
+              "id": {"type": "string"},
+              "problem": {"type": "string", "minLength": 1},
+              "response": {"type": "string", "minLength": 1},
+              "classification": {"type": "string"},
+              "difficulty": {"type": "string"},
+              "reference_answer": {"type": "string"},
+              "semantic_cluster": {"type": "string"},
+              "validator_route": {"type": "string"},
+              "response_token_length": {"type": "string"}
+            },
+            "additionalProperties": {"type": "string"}
+          }
+        },
+        "anyOf": [
+          {"required": ["domain"]},
+          {"required": ["domain_field"]}
+        ],
+        "additionalProperties": true
+      }
+    },
+    "length": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["precomputed", "whitespace", "huggingface"]},
+        "model": {"type": "string"},
+        "batch_size": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true
+    },
+    "classification": {"type": "object"},
+    "semantic": {
+      "type": "object",
+      "properties": {
+        "reuse_embeddings": {"type": "boolean"},
+        "encoding_chunk_size": {"type": "integer", "minimum": 1},
+        "model_revision": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "selection": {
+      "type": "object",
+      "required": ["category_budget", "semantic_budget"],
+      "properties": {
+        "category_budget": {"type": "integer", "minimum": 0},
+        "semantic_budget": {"type": "integer", "minimum": 0},
+        "final_budget": {"type": "integer", "minimum": 0},
+        "domain_budgets": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "seed": {"type": "integer"},
+        "ranking_strata": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "oneOf": [
+        {"required": ["final_budget"]},
+        {"required": ["domain_budgets"]}
+      ],
+      "additionalProperties": true
+    },
+    "deduplication": {
+      "type": "object",
+      "properties": {
+        "ngram_size": {"type": "integer", "minimum": 1},
+        "reference_path": {"type": "string"},
+        "index_backend": {"enum": ["memory", "sqlite"]}
+      },
+      "additionalProperties": true
+    },
+    "validation": {"type": "object"},
+    "decontamination": {
+      "type": "object",
+      "properties": {
+        "lexical_index_backend": {"enum": ["memory", "sqlite"]},
+        "match_preview_chars": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "curriculum": {"type": "object"},
+    "output": {
+      "type": "object",
+      "required": ["directory", "dataset_name"],
+      "properties": {
+        "directory": {"type": "string", "minLength": 1},
+        "dataset_name": {"type": "string", "minLength": 1},
+        "hash_inputs": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

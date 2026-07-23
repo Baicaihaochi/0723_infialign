@@ -1,0 +1,105 @@
+{
+  "sources": [
+    {
+      "name": "example_candidate_pool",
+      "path": "../examples/data/candidates.jsonl",
+      "source_field": "origin",
+      "domain_field": "domain",
+      "fields": {
+        "id": "sample_id",
+        "problem": "problem",
+        "response": "response",
+        "classification": "classification",
+        "difficulty": "difficulty",
+        "reference_answer": "reference_answer",
+        "semantic_cluster": "semantic_cluster",
+        "validator_route": "validator_route"
+      }
+    }
+  ],
+  "filters": {
+    "min_problem_chars": 8,
+    "min_response_chars": 8,
+    "max_problem_chars": 200000,
+    "max_response_chars": 2000000,
+    "english_only": false
+  },
+  "completion": {
+    "enabled": false
+  },
+  "length": {
+    "mode": "whitespace"
+  },
+  "classification": {
+    "enabled": false,
+    "fail_on_unknown": true
+  },
+  "semantic": {
+    "enabled": false
+  },
+  "selection": {
+    "category_budget": 14,
+    "semantic_budget": 14,
+    "final_budget": 13,
+    "seed": 42,
+    "ranking_strata": ["domain", "classification"]
+  },
+  "deduplication": {
+    "ngram_size": 20,
+    "index_backend": "memory"
+  },
+  "validation": {
+    "enabled": true,
+    "fallback_route": "format",
+    "max_regenerations": 8,
+    "routes": {
+      "math": {
+        "type": "reference_answer",
+        "require_boxed": true
+      },
+      "code": {
+        "type": "format",
+        "min_response_chars": 8
+      },
+      "llm": {
+        "type": "format",
+        "min_response_chars": 8
+      },
+      "format": {
+        "type": "format",
+        "min_response_chars": 8
+      }
+    },
+    "regeneration": {
+      "enabled": false
+    }
+  },
+  "decontamination": {
+    "enabled": true,
+    "ngram_size": 5,
+    "lexical_index_backend": "memory",
+    "benchmarks": [
+      {
+        "name": "toy-held-out-set",
+        "path": "../examples/data/benchmark.jsonl",
+        "text_key": "problem"
+      }
+    ],
+    "semantic": {
+      "enabled": false
+    }
+  },
+  "curriculum": {
+    "enabled": true,
+    "phase1_fraction": 0.7,
+    "difficulty_field": "difficulty",
+    "difficulty_order": ["easy", "medium", "hard", "expert"],
+    "preferred_domains": ["math", "code"],
+    "require_difficulty": true
+  },
+  "output": {
+    "directory": "../outputs/example",
+    "dataset_name": "InfiAlign-SFT-demo",
+    "hash_inputs": true
+  }
+}

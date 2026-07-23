@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "infialign"
+version = "0.3.0"
+description = "Verifier-aware curation and post-training utilities for heterogeneous reasoning data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Anonymous authors"}]
+dependencies = []
+
+[project.optional-dependencies]
+semantic = [
+  "faiss-cpu>=1.8,<2",
+  "numpy>=1.26,<3",
+  "sentence-transformers>=3.4,<6",
+]
+classification = [
+  "vllm>=0.8,<1",
+]
+tokenization = [
+  "transformers>=4.51,<5",
+]
+verification = [
+  "math-verify[antlr4_13_2]==0.9.0",
+]
+test = [
+  "pytest>=8,<9",
+]
+
+[project.scripts]
+infialign = "infialign.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = ["src"]
+testpaths = ["tests"]

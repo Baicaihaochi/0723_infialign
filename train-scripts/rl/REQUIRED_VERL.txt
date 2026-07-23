@@ -1,0 +1,4 @@
+UPSTREAM=https://github.com/verl-project/verl.git
+COMMIT=4f80e465c2ec79ab9c3c30ec74b9745de61d0490
+INSTALL=pip install verl@git+https://github.com/verl-project/verl.git@4f80e465c2ec79ab9c3c30ec74b9745de61d0490
+

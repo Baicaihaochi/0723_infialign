@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="2048" height="912" viewBox="0 0 2048 912"
+     role="img" aria-labelledby="figure-title figure-desc"
+     shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+  <title id="figure-title">InfiAlign verifier-aware data curation and post-training pipeline</title>
+  <desc id="figure-desc">Two-panel overview of heterogeneous reasoning-data curation, curriculum SFT, and a two-stage RL continuation initialized from the first SFT phase.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: Arial, Helvetica, sans-serif; fill: #202124; }
+      .panel-title { font-size: 32px; font-weight: 700; }
+      .module-title { font-size: 25px; font-weight: 700; }
+      .body { font-size: 23px; font-weight: 400; }
+      .body-bold { font-size: 23px; font-weight: 700; }
+      .label { font-size: 22px; font-weight: 400; }
+      .label-bold { font-size: 22px; font-weight: 700; }
+      .badge { font-size: 18px; font-weight: 700; }
+      .panel-a-border { fill: none; stroke: #8060af; stroke-width: 4; stroke-dasharray: 12 10; }
+      .panel-b-border { fill: none; stroke: #ffc84e; stroke-width: 4; stroke-dasharray: 12 10; }
+      .card-purple { fill: #f0ebf8; stroke: #b09bcd; stroke-width: 1.8; }
+      .card-blue { fill: #f3f5ff; stroke: #97a5e3; stroke-width: 1.8; }
+      .card-green { fill: #f3faf4; stroke: #89c99c; stroke-width: 1.8; }
+      .card-orange { fill: #fff9ec; stroke: #f2b93f; stroke-width: 1.8; }
+      .node-purple { fill: #eae0f7; stroke: #b09bcd; stroke-width: 1.6; }
+      .tile-purple { fill: #faf8fd; stroke: #c4b4d8; stroke-width: 1.5; }
+      .node-blue { fill: #eaeefe; stroke: #97a5e3; stroke-width: 1.6; }
+      .node-blue-white { fill: #f6f8ff; stroke: #aeb9e7; stroke-width: 1.5; }
+      .node-green { fill: #eef8ef; stroke: #89c99c; stroke-width: 1.6; }
+      .node-orange { fill: #fff1d2; stroke: #f2b93f; stroke-width: 1.6; }
+      .node-white { fill: #fff; stroke: #c7c7c7; stroke-width: 1.5; }
+      .signal-reward { fill: #eef8ef; stroke: #89c99c; stroke-width: 1.6; }
+      .signal-penalty { fill: #fff0ec; stroke: #e19a8f; stroke-width: 1.6; }
+      .flow-a { fill: none; stroke: #61379b; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-purple); }
+      .flow-b { fill: none; stroke: #d89400; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-orange); }
+      .flow-green { fill: none; stroke: #5d9c54; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-green); }
+      .feedback { fill: none; stroke: #767676; stroke-width: 1.8; stroke-dasharray: 4 6; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-gray); }
+      .internal { fill: none; stroke: #4f4f4f; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .internal-purple { fill: none; stroke: #8060af; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .internal-orange { fill: none; stroke: #d89400; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .internal-red { fill: none; stroke: #c94d4d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-line { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#61379b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#d89400" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#5d9c54" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#767676" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#c94d4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <symbol id="i-database" viewBox="0 0 48 48">
+      <ellipse class="icon-line" cx="24" cy="9" rx="16" ry="6"/>
+      <path class="icon-line" d="M8 9v10c0 3.4 7.2 6 16 6s16-2.6 16-6V9M8 19v10c0 3.4 7.2 6 16 6s16-2.6 16-6V19M8 29v9c0 3.4 7.2 6 16 6s16-2.6 16-6v-9"/>
+    </symbol>
+
+    <symbol id="i-robot" viewBox="0 0 64 64">
+      <path class="icon-line" d="M32 7v8M27 7h10M15 22h34v29H15zM9 30h6v13H9M49 30h6v13h-6M22 56h20"/>
+      <rect x="22" y="29" width="7" height="7" rx="1" fill="currentColor"/>
+      <rect x="36" y="29" width="7" height="7" rx="1" fill="currentColor"/>
+      <path class="icon-line" d="M25 44h14"/>
+    </symbol>
+
+    <symbol id="i-cap" viewBox="0 0 64 32">
+      <path d="M4 11 32 2l28 9-28 9L4 11Z" fill="currentColor"/>
+      <path class="icon-line" d="M15 15v9c10 6 24 6 34 0v-9M58 12v12"/>
+    </symbol>
+
+    <symbol id="i-doc-gear" viewBox="0 0 48 48">
+      <path class="icon-line" d="M9 4h22a5 5 0 0 1 5 5v13M9 4a5 5 0 0 0-5 5v30a5 5 0 0 0 5 5h14M11 13h18M11 21h13M11 29h8"/>
+      <circle class="icon-line" cx="34" cy="34" r="7"/>
+      <circle class="icon-line" cx="34" cy="34" r="2.2"/>
+      <path class="icon-line" d="M34 24v3M34 41v3M24 34h3M41 34h3M27 27l2 2M39 39l2 2M41 27l-2 2M29 39l-2 2"/>
+    </symbol>
+
+    <symbol id="i-filter" viewBox="0 0 48 48">
+      <path class="icon-line" d="M5 8h38L29 25v13l-10 5V25L5 8Z"/>
+      <path class="icon-line" d="M14 14h20"/>
+    </symbol>
+
+    <symbol id="i-tag" viewBox="0 0 48 48">
+      <path class="icon-line" d="M5 8h17l21 21-14 14L8 22 5 8Z"/>
+      <circle class="icon-line" cx="15" cy="16" r="3"/>
+    </symbol>
+
+    <symbol id="i-cluster" viewBox="0 0 48 48">
+      <circle class="icon-line" cx="13" cy="13" r="5"/>
+      <circle class="icon-line" cx="31" cy="9" r="4"/>
+      <circle class="icon-line" cx="37" cy="24" r="6"/>
+      <circle class="icon-line" cx="16" cy="31" r="6"/>
+      <circle class="icon-line" cx="29" cy="40" r="4"/>
+    </symbol>
+
+    <symbol id="i-math" viewBox="0 0 48 48">
+      <rect class="icon-line" x="4" y="4" width="40" height="40" rx="7"/>
+      <path class="icon-line" d="M12 16h10M17 11v10M29 13h8M29 19h8M12 32h10M29 28l8 8M37 28l-8 8"/>
+    </symbol>
+
+    <symbol id="i-code" viewBox="0 0 48 48">
+      <rect class="icon-line" x="3" y="7" width="42" height="34" rx="2"/>
+      <path class="icon-line" d="m18 16-7 8 7 8M30 16l7 8-7 8M27 13l-6 22"/>
+    </symbol>
+
+    <symbol id="i-science" viewBox="0 0 48 48">
+      <path class="icon-line" d="M18 4h12M21 4v13L9 38a4 4 0 0 0 4 6h22a4 4 0 0 0 4-6L27 17V4"/>
+      <path class="icon-line" d="M14 34h20M18 28h12"/>
+      <circle cx="21" cy="37" r="2" fill="currentColor"/>
+      <circle cx="29" cy="40" r="1.5" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="i-cards" viewBox="0 0 52 48">
+      <rect class="icon-line" x="4" y="9" width="30" height="30" rx="4"/>
+      <rect class="icon-line" x="18" y="4" width="30" height="30" rx="4"/>
+      <path class="icon-line" d="M25 13h16M25 20h11M11 29h12"/>
+    </symbol>
+
+    <symbol id="i-ruler-bars" viewBox="0 0 52 48">
+      <rect class="icon-line" x="3" y="7" width="14" height="36" rx="2"/>
+      <path class="icon-line" d="M8 13h5M8 19h3M8 25h5M8 31h3M8 37h5M24 31h7v12h-7zM34 21h7v22h-7zM44 10h5v33h-5"/>
+    </symbol>
+
+    <symbol id="i-doc-check" viewBox="0 0 48 48">
+      <path class="icon-line" d="M8 4h23l9 9v31H8zM31 4v10h9M14 20h18M14 27h11"/>
+      <path class="icon-line" d="m16 36 4 4 9-10"/>
+    </symbol>
+
+    <symbol id="i-math-check" viewBox="0 0 48 48">
+      <circle class="icon-line" cx="24" cy="24" r="20"/>
+      <path class="icon-line" d="M11 17h11M16.5 11.5v11M28 14h9M29 25l4 4 8-10"/>
+    </symbol>
+
+    <symbol id="i-terminal" viewBox="0 0 48 48">
+      <rect class="icon-line" x="4" y="7" width="40" height="34" rx="4"/>
+      <path class="icon-line" d="m12 18 7 6-7 6M24 31h12"/>
+    </symbol>
+
+    <symbol id="i-llm" viewBox="0 0 48 48">
+      <path class="icon-line" d="M7 7h34v27H22l-9 8v-8H7z"/>
+      <path class="icon-line" d="M24 13l2.2 5.1L32 20l-5.8 1.9L24 27l-2.2-5.1L16 20l5.8-1.9L24 13Z"/>
+    </symbol>
+
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path class="icon-line" d="m4 13 5 5L20 6"/>
+    </symbol>
+
+    <symbol id="i-cross" viewBox="0 0 24 24">
+      <path class="icon-line" d="m5 5 14 14M19 5 5 19"/>
+    </symbol>
+
+    <symbol id="i-discard" viewBox="0 0 32 32">
+      <path class="icon-line" d="M6 9h20M11 9V5h10v4M9 9l2 18h10l2-18M14 14v8M18 14v8"/>
+    </symbol>
+
+    <symbol id="i-ledger" viewBox="0 0 48 48">
+      <path class="icon-line" d="M11 5h26v39H11zM17 5V2h14v3M17 15h14M17 23h14M17 31h8"/>
+      <path class="icon-line" d="m29 35 3 3 6-7"/>
+    </symbol>
+
+    <symbol id="i-shield-check" viewBox="0 0 48 48">
+      <path class="icon-line" d="M24 3 41 9v13c0 11-7 19-17 23C14 41 7 33 7 22V9l17-6Z"/>
+      <path class="icon-line" d="m15 24 6 6 12-14"/>
+    </symbol>
+
+    <symbol id="i-inward" viewBox="0 0 52 48">
+      <path class="icon-line" d="M4 14h15M13 8l6 6-6 6M48 14H33M39 8l-6 6 6 6M26 4v40M22 10h8M22 18h5M22 26h8M22 34h5"/>
+    </symbol>
+
+    <symbol id="i-target-check" viewBox="0 0 52 48">
+      <circle class="icon-line" cx="23" cy="24" r="18"/>
+      <circle class="icon-line" cx="23" cy="24" r="10"/>
+      <circle cx="23" cy="24" r="3" fill="currentColor"/>
+      <path class="icon-line" d="m31 35 4 4 11-12"/>
+    </symbol>
+
+    <symbol id="i-hourglass" viewBox="0 0 32 32">
+      <path class="icon-line" d="M8 4h16M8 28h16M10 4c0 7 3 8.5 6 12-3 3.5-6 5-6 12M22 4c0 7-3 8.5-6 12 3 3.5 6 5 6 12"/>
+      <path class="icon-line" d="M12 10h8M12 23h8"/>
+    </symbol>
+  </defs>
+
+  <rect x="0" y="0" width="2048" height="912" fill="#fff"/>
+
+  <g id="panel-curation">
+    <rect x="42" y="24" width="1964" height="515" class="panel-a-border"/>
+    <text x="60" y="66" class="sans panel-title">(a) Verifier-Aware Data Curation</text>
+
+    <g id="input-reasoning-pool">
+      <rect x="60" y="92" width="210" height="427" rx="14" class="card-purple"/>
+      <text x="165" y="128" text-anchor="middle" class="sans module-title">
+        <tspan x="165">Multi-Source</tspan>
+        <tspan x="165" dy="29">Reasoning Pool</tspan>
+      </text>
+      <rect x="67" y="174" width="90" height="44" rx="10" class="tile-purple"/>
+      <text x="112" y="203" text-anchor="middle" class="sans badge">10 Corpora</text>
+      <rect x="165" y="174" width="98" height="44" rx="10" class="tile-purple"/>
+      <text x="214" y="203" text-anchor="middle" class="sans badge">4 Domains</text>
+
+      <rect x="78" y="240" width="76" height="76" rx="12" class="tile-purple"/>
+      <g color="#61379b"><use href="#i-math" x="92" y="254" width="48" height="48"/></g>
+      <rect x="176" y="240" width="76" height="76" rx="12" class="tile-purple"/>
+      <g color="#61379b"><use href="#i-code" x="190" y="254" width="48" height="48"/></g>
+      <rect x="78" y="340" width="76" height="76" rx="12" class="tile-purple"/>
+      <g color="#61379b"><use href="#i-science" x="92" y="354" width="48" height="48"/></g>
+      <rect x="176" y="340" width="76" height="76" rx="12" class="tile-purple"/>
+      <g color="#61379b"><use href="#i-database" x="190" y="354" width="48" height="48"/></g>
+    </g>
+
+    <path d="M270 306H292" class="flow-a"/>
+
+    <g id="module-normalize-annotate">
+      <rect x="294" y="92" width="300" height="427" rx="14" class="card-purple"/>
+      <text x="444" y="128" text-anchor="middle" class="sans module-title">Normalize &amp; Annotate</text>
+      <rect x="310" y="145" width="268" height="46" rx="10" class="node-purple"/>
+      <text x="444" y="175" text-anchor="middle" class="sans label-bold">Schema · Source ID</text>
+
+      <rect x="310" y="206" width="268" height="86" rx="12" class="node-purple"/>
+      <g color="#61379b"><use href="#i-filter" x="326" y="228" width="42" height="42"/></g>
+      <text x="468" y="240" text-anchor="middle" class="sans label-bold">
+        <tspan x="468">Rule-Based</tspan>
+        <tspan x="468" dy="27">Filter</tspan>
+      </text>
+
+      <rect x="310" y="308" width="268" height="86" rx="12" class="node-purple"/>
+      <g color="#61379b"><use href="#i-robot" x="323" y="327" width="48" height="48"/></g>
+      <text x="468" y="342" text-anchor="middle" class="sans label-bold">
+        <tspan x="468">Optional CoT</tspan>
+        <tspan x="468" dy="27">Generation</tspan>
+      </text>
+
+      <rect x="310" y="410" width="268" height="86" rx="12" class="node-purple"/>
+      <g color="#61379b"><use href="#i-tag" x="325" y="432" width="42" height="42"/></g>
+      <text x="468" y="444" text-anchor="middle" class="sans label-bold">
+        <tspan x="468">Domain · Semantic</tspan>
+        <tspan x="468" dy="27">Verifier</tspan>
+      </text>
+    </g>
+
+    <path d="M594 306H616" class="flow-a"/>
+
+    <g id="module-coverage">
+      <rect x="618" y="92" width="280" height="427" rx="14" class="card-blue"/>
+      <text x="758" y="128" text-anchor="middle" class="sans module-title">Coverage Allocation</text>
+      <circle cx="640" cy="306" r="5" fill="#8060af"/>
+      <path d="M640 306V223H652M640 306V367H652" class="internal-purple"/>
+
+      <rect x="652" y="180" width="210" height="86" rx="12" class="node-blue"/>
+      <g color="#6e81df"><use href="#i-tag" x="739" y="184" width="38" height="38"/></g>
+      <text x="757" y="252" text-anchor="middle" class="sans label-bold">Category View</text>
+
+      <rect x="652" y="324" width="210" height="86" rx="12" class="node-blue"/>
+      <g color="#6e81df"><use href="#i-cluster" x="739" y="328" width="38" height="38"/></g>
+      <text x="757" y="396" text-anchor="middle" class="sans label-bold">Semantic View</text>
+
+      <path d="M862 223H876V306M862 367H876V306H898" class="internal-purple"/>
+      <circle cx="876" cy="306" r="5" fill="#8060af"/>
+    </g>
+
+    <path d="M898 306H920" class="flow-a"/>
+
+    <g id="module-consolidate-rank">
+      <rect x="922" y="92" width="320" height="427" rx="14" class="card-blue"/>
+      <text x="1082" y="128" text-anchor="middle" class="sans module-title">Consolidate &amp; Rank</text>
+
+      <rect x="936" y="162" width="292" height="108" rx="12" class="node-blue"/>
+      <g color="#6e81df"><use href="#i-cards" x="1056" y="174" width="52" height="48"/></g>
+      <text x="1082" y="252" text-anchor="middle" class="sans label-bold">20-word n-gram Dedup</text>
+
+      <path d="M1082 270V308" class="flow-a"/>
+
+      <rect x="936" y="310" width="292" height="152" rx="12" class="node-blue"/>
+      <g color="#6e81df"><use href="#i-ruler-bars" x="1056" y="325" width="52" height="48"/></g>
+      <text x="1082" y="407" text-anchor="middle" class="sans label-bold">
+        <tspan x="1082">Within-Stratum</tspan>
+        <tspan x="1082" dy="28">Length Ranking</tspan>
+      </text>
+    </g>
+
+    <path d="M1242 306H1264" class="flow-a"/>
+
+    <g id="module-verify-regenerate">
+      <rect x="1266" y="92" width="350" height="427" rx="14" class="card-blue"/>
+      <text x="1441" y="128" text-anchor="middle" class="sans module-title">Verify &amp; Regenerate</text>
+
+      <rect x="1280" y="148" width="322" height="48" rx="11" class="node-blue-white"/>
+      <g color="#6e81df"><use href="#i-doc-check" x="1292" y="156" width="32" height="32"/></g>
+      <text x="1338" y="180" class="sans label-bold">Format Check</text>
+
+      <rect x="1280" y="204" width="322" height="48" rx="11" class="node-blue-white"/>
+      <g color="#6e81df"><use href="#i-math-check" x="1292" y="212" width="32" height="32"/></g>
+      <text x="1338" y="236" class="sans label-bold">MathVerify</text>
+
+      <rect x="1280" y="260" width="322" height="48" rx="11" class="node-blue-white"/>
+      <g color="#6e81df"><use href="#i-terminal" x="1292" y="268" width="32" height="32"/></g>
+      <text x="1338" y="292" class="sans label-bold">Code Sandbox</text>
+
+      <rect x="1280" y="316" width="322" height="48" rx="11" class="node-blue-white"/>
+      <g color="#6e81df"><use href="#i-llm" x="1292" y="324" width="32" height="32"/></g>
+      <text x="1338" y="348" class="sans label-bold">LLM Assessment</text>
+
+      <path d="M1441 364V382" class="internal"/>
+      <circle cx="1441" cy="382" r="5" fill="#4f4f4f"/>
+
+      <path d="M1446 382H1573" class="internal-purple"/>
+      <circle cx="1588" cy="382" r="15" fill="#eef8ef" stroke="#5d9c54" stroke-width="1.8"/>
+      <g color="#5d9c54"><use href="#i-check" x="1577" y="371" width="22" height="22"/></g>
+      <path d="M1603 382H1616" class="internal-purple"/>
+
+      <path d="M1436 382H1309" class="internal-red"/>
+      <circle cx="1294" cy="382" r="15" fill="#fff" stroke="#c94d4d" stroke-width="1.8"/>
+      <g color="#c94d4d"><use href="#i-cross" x="1283" y="371" width="22" height="22"/></g>
+      <path d="M1294 397V427H1325" class="internal-red"/>
+      <rect x="1325" y="404" width="232" height="46" rx="12" fill="#fff2f2" stroke="#c94d4d" stroke-width="1.6"/>
+      <text x="1441" y="434" text-anchor="middle" class="sans label-bold">Regenerate ≤8×</text>
+      <path d="M1441 404V389" class="internal-red" marker-end="url(#arrow-red)"/>
+
+      <path d="M1441 450V464" class="feedback"/>
+      <rect x="1366" y="466" width="150" height="42" rx="12" class="node-white"/>
+      <g color="#767676"><use href="#i-discard" x="1378" y="474" width="26" height="26"/></g>
+      <text x="1415" y="494" class="sans label-bold">Discard</text>
+    </g>
+
+    <path d="M1603 382H1610V306H1638" class="flow-green"/>
+
+    <g id="module-audit-decontaminate">
+      <rect x="1640" y="92" width="350" height="427" rx="14" class="card-green"/>
+      <text x="1815" y="128" text-anchor="middle" class="sans module-title">Audit &amp; Output</text>
+
+      <rect x="1658" y="154" width="314" height="160" rx="12" class="node-green"/>
+      <g color="#5d9c54"><use href="#i-shield-check" x="1791" y="172" width="48" height="48"/></g>
+      <text x="1815" y="256" text-anchor="middle" class="sans label-bold">Decontamination &amp; Audit</text>
+      <text x="1815" y="288" text-anchor="middle" class="sans label">15-word match or cosine &gt; 0.9</text>
+
+      <path d="M1815 314V340" class="flow-green"/>
+    </g>
+
+    <g id="output-infialign-sft">
+      <rect x="1658" y="342" width="314" height="160" rx="12" fill="#eef8ef" stroke="#5d9c54" stroke-width="2"/>
+      <g color="#5d9c54"><use href="#i-database" x="1678" y="389" width="66" height="66"/></g>
+      <text x="1752" y="390" class="sans module-title">InfiAlign-SFT</text>
+      <rect x="1752" y="412" width="88" height="46" rx="10" fill="#dcefdc" stroke="#89c99c" stroke-width="1.5"/>
+      <text x="1796" y="442" text-anchor="middle" class="sans label-bold">72K</text>
+      <rect x="1850" y="412" width="96" height="46" rx="10" fill="#dcefdc" stroke="#89c99c" stroke-width="1.5"/>
+      <text x="1898" y="442" text-anchor="middle" class="sans label-bold">165K</text>
+    </g>
+  </g>
+
+  <g id="panel-post-training" transform="translate(0 -10)">
+    <rect x="42" y="570" width="1964" height="328" class="panel-b-border"/>
+    <text x="60" y="613" class="sans panel-title">(b) Curriculum SFT and RL</text>
+
+    <g id="sft-inputs">
+      <g color="#5d9c54"><use href="#i-database" x="124" y="642" width="62" height="62"/></g>
+      <text x="155" y="729" text-anchor="middle" class="sans body-bold">InfiAlign-SFT</text>
+      <g color="#2c2c2c"><use href="#i-robot" x="122" y="758" width="66" height="66"/></g>
+      <text x="155" y="853" text-anchor="middle" class="sans body-bold">Base Model</text>
+    </g>
+
+    <path d="M186 673H238V791H188" class="internal-orange"/>
+    <circle cx="238" cy="734" r="5" fill="#d89400"/>
+    <path d="M238 734H300" class="flow-b"/>
+
+    <g id="curriculum-sft">
+      <rect x="270" y="635" width="320" height="242" rx="14" class="card-orange"/>
+      <text x="430" y="675" text-anchor="middle" class="sans module-title">Curriculum SFT</text>
+      <rect x="302" y="706" width="256" height="56" rx="13" class="node-orange"/>
+      <text x="430" y="742" text-anchor="middle" class="sans body-bold">Phase 1 · 70% Easy</text>
+      <path d="M430 762V786" class="flow-b"/>
+      <rect x="302" y="788" width="256" height="56" rx="13" class="node-orange"/>
+      <text x="430" y="824" text-anchor="middle" class="sans body-bold">Phase 2 · Full Data</text>
+    </g>
+
+    <path d="M558 734H590V773H623" class="flow-b"/>
+
+    <g id="sft-checkpoint">
+      <rect x="625" y="658" width="245" height="193" rx="14" class="card-blue"/>
+      <g color="#2c2c2c"><use href="#i-robot" x="714" y="679" width="68" height="68"/></g>
+      <text x="747.5" y="784" text-anchor="middle" class="sans module-title">
+        <tspan x="747.5">Phase 1 SFT</tspan>
+        <tspan x="747.5" dy="30">Checkpoint</tspan>
+      </text>
+    </g>
+
+    <g id="math-dapo">
+      <rect x="900" y="628" width="1080" height="249" rx="14" class="card-orange"/>
+      <text x="922" y="666" class="sans module-title">RL</text>
+      <path d="M962 640V672" class="internal-orange"/>
+      <text x="980" y="666" class="sans label-bold">Training Signals</text>
+
+      <rect x="1156" y="638" width="220" height="42" rx="12" class="signal-reward"/>
+      <circle cx="1182" cy="659" r="14" fill="#dcefdc" stroke="#89c99c" stroke-width="1.4"/>
+      <g color="#4f934f"><use href="#i-check" x="1172" y="649" width="20" height="20"/></g>
+      <text x="1206" y="666" class="sans label-bold">Answer Reward</text>
+
+      <rect x="1390" y="638" width="248" height="42" rx="12" class="signal-penalty"/>
+      <circle cx="1416" cy="659" r="14" fill="#f9ddd7" stroke="#e19a8f" stroke-width="1.4"/>
+      <g color="#bf6257"><use href="#i-hourglass" x="1406" y="649" width="20" height="20"/></g>
+      <text x="1440" y="666" class="sans label-bold">Overlong Penalty</text>
+
+      <rect x="940" y="694" width="300" height="156" rx="13" class="node-orange"/>
+      <rect x="955" y="702" width="96" height="42" rx="10" fill="#fdd479" stroke="#f2b93f" stroke-width="1.4"/>
+      <text x="1003" y="730" text-anchor="middle" class="sans label-bold">Stage 1</text>
+      <rect x="1112" y="702" width="110" height="42" rx="10" fill="#fff" stroke="#f2b93f" stroke-width="1.4"/>
+      <text x="1167" y="730" text-anchor="middle" class="sans label-bold">8K Cap</text>
+      <g color="#d89400"><use href="#i-inward" x="960" y="764" width="52" height="48"/></g>
+      <text x="1128" y="780" text-anchor="middle" class="sans label-bold">
+        <tspan x="1128">Reasoning-Budget</tspan>
+        <tspan x="1128" dy="28">Calibration</tspan>
+      </text>
+
+      <rect x="1290" y="694" width="330" height="156" rx="13" class="node-orange"/>
+      <rect x="1305" y="702" width="96" height="42" rx="10" fill="#fdd479" stroke="#f2b93f" stroke-width="1.4"/>
+      <text x="1353" y="730" text-anchor="middle" class="sans label-bold">Stage 2</text>
+      <rect x="1492" y="702" width="110" height="42" rx="10" fill="#fff" stroke="#f2b93f" stroke-width="1.4"/>
+      <text x="1547" y="730" text-anchor="middle" class="sans label-bold">16K Cap</text>
+      <g color="#d89400"><use href="#i-target-check" x="1310" y="764" width="52" height="48"/></g>
+      <text x="1490" y="780" text-anchor="middle" class="sans label-bold">
+        <tspan x="1490">Verifiable Capability</tspan>
+        <tspan x="1490" dy="28">Refinement</tspan>
+      </text>
+
+      <rect x="1690" y="694" width="260" height="156" rx="13" fill="#fff7e5" stroke="#d89400" stroke-width="1.8"/>
+      <g color="#2c2c2c">
+        <use href="#i-robot" x="1704" y="742" width="64" height="64"/>
+        <use href="#i-cap" x="1700" y="721" width="72" height="36"/>
+      </g>
+      <text x="1850" y="770" text-anchor="middle" class="sans body-bold">
+        <tspan x="1850">RL-Refined</tspan>
+        <tspan x="1850" dy="29">Checkpoint</tspan>
+      </text>
+
+      <path d="M1240 773H1288" class="flow-b"/>
+      <path d="M1620 773H1688" class="flow-b"/>
+    </g>
+
+    <path d="M870 773H938" class="flow-b"/>
+  </g>
+</svg>
